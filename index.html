@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LiDAR ToF · Simulador de escáner láser 3D</title>
+<meta name="claude:search" content="Simulador profesional 3D de un escáner láser LiDAR por tiempo de vuelo (ToF) con parámetros reales: longitud de onda, frecuencia de pulso, ancho de pulso, divergencia, campo de visión, resolución angular y alcance. Osciloscopio del eco, instrumentación, barra de estado y nube de puntos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+<div class="brand"><span class="logo"></span><b>LiDAR·ToF</b><small>Simulador de escáner láser 3D</small></div>
+<div class="tools"><button id="bp" class="tb pri">▶ Iniciar</button><button id="br" class="tb">⏹ Reiniciar</button>
+<select id="ts" title="Velocidad de reproducción"><option value="1">Tiempo real ×1</option><option value="0.1">Lento ×1/10</option><option value="0.01" selected>Lento ×1/100</option><option value="0.001">Muy lento ×1/1000</option></select><button id="tg" class="tb on" title="Mostrar u ocultar las geometrías reales (G)">◼ Geometrías</button></div>
+<div class="state"><i id="led"></i><span id="stt">EN ESPERA</span></div>
+<div class="mob"><button id="tl" class="tb">Ajustes</button><button id="tr" class="tb">Datos</button></div>
+</header>
+<main>
+<aside id="left" class="side">
+<details class="sec" open><summary>Configuración</summary><div class="bd"><select id="pre"><option value="c">Personalizada</option><option value="int">Interior / arquitectura</option><option value="topo">Topografía de largo alcance</option><option value="fast">Escaneo rápido</option></select></div></details>
+<details class="sec" open><summary>Emisor láser</summary><div class="bd" id="g1"><div class="p"><div class="pl"><span>Longitud de onda</span></div><select id="lam"><option value="905">905 nm · IR cercano (diodo)</option><option value="1064">1064 nm · IR (Nd:YAG)</option><option value="1550">1550 nm · IR onda corta</option></select><small id="ln"></small></div></div></details>
+<details class="sec" open><summary>Barrido del espejo</summary><div class="bd" id="g2"></div></details>
+<details class="sec" open><summary>Detector y alcance</summary><div class="bd" id="g3"></div></details>
+<details class="sec"><summary>Visualización</summary><div class="bd" id="g4"><div class="p"><div class="pl"><span>Colorear puntos por</span></div>
+<select id="cm"><option value="d">Distancia</option><option value="h">Altura</option><option value="i">Intensidad del eco</option><option value="r">Color real del objeto</option></select></div>
+<label class="chk"><input type="checkbox" id="c1" checked>Mostrar escena (suelo, paredes, figuras)</label>
+<label class="chk"><input type="checkbox" id="c2" checked>Mostrar láser y pulso</label>
+<label class="chk"><input type="checkbox" id="c3">Mostrar rejilla de referencia</label></div></details>
+</aside>
+<section id="vp"><canvas id="cv"></canvas>
+<div class="seg" id="views"><button data-v="orb" class="on">Órbita</button><button data-v="top">Superior</button><button data-v="side">Lateral</button><button data-v="back">Tras escáner</button><button data-v="sc">Desde escáner</button></div>
+<div id="leg"><div id="lgb"></div><div class="lgl"><span id="l0"></span><span id="l1"></span></div></div>
+<div id="ov">Pulsa <kbd>Espacio</kbd> o ▶ Iniciar para comenzar el escaneo<br><span style="color:var(--mut);font-size:11px">Atajos: R reiniciar · G geometrías · 1–5 cambiar vista</span></div>
+<div id="hint">Arrastra: rotar · Rueda: zoom · Clic dcho.: mover</div></section>
+<aside id="right" class="side">
+<details class="sec" open><summary>Osciloscopio ToF</summary><div class="bd"><canvas id="osc" width="320" height="100"></canvas></div></details>
+<details class="sec" open><summary>Lectura instantánea</summary><div class="bd"><div class="fm" id="fm">d = c · t / 2</div>
+<div class="tiles"><div><span>Distancia</span><em id="sd">—</em></div><div><span>Tiempo de vuelo</span><em id="st">—</em></div><div><span>Intensidad eco</span><em id="si">—</em></div><div><span>Mancha del haz</span><em id="ss">—</em></div><div><span>Azimut / elev.</span><em id="sa">—</em></div><div><span>Puntos</span><em id="sn">0</em></div></div></div></details>
+<details class="sec" open><summary>Proceso de medición</summary><div class="bd">
+<div class="stage"><b>1</b><div><strong>Emisión</strong><p>El diodo lanza un pulso corto de luz infrarroja hacia la dirección del espejo.</p></div></div>
+<div class="stage"><b>2</b><div><strong>Reflexión</strong><p>El pulso choca con una superficie y parte de la luz vuelve difusa.</p></div></div>
+<div class="stage"><b>3</b><div><strong>Detección</strong><p>El fotodetector recibe el eco y un cronómetro mide el tiempo t.</p></div></div>
+<div class="stage"><b>4</b><div><strong>Cálculo del punto</strong><p>Con d = c·t/2 y los ángulos se obtiene (x, y, z) y se añade a la nube.</p></div></div>
+<div class="stage"><b>5</b><div><strong>Barrido completo</strong><p>El espejo gira en vertical y el cabezal en horizontal hasta cubrir el campo.</p></div></div></div></details>
+<details class="sec"><summary>Datos del escaneo</summary><div class="bd"><div class="tiles"><div><span>Puntos totales</span><em id="d1">—</em></div><div><span>Duración real</span><em id="d2">—</em></div><div><span>Separación mín. ecos</span><em id="d3">—</em></div><div><span>Eco más lejano</span><em id="d4">—</em></div></div></div></details>
+</aside>
+</main>
+<footer id="bar"><span>FPS <b id="fps">0</b></span><span>Puntos <b id="sp">0</b></span><span>Progreso <b id="pc">0 %</b></span><div id="prog"><i id="pb"></i></div><span>T. escaneo <b id="stm">0.00 s</b></span><span>λ <b id="slam">905 nm</b></span><span>Alcance <b id="srg">40 m</b></span></footer>
+
+<script src="libs/three.min.js"></script>
+<script src="libs/OrbitControls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
